@@ -1,0 +1,789 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;1,900&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+:root {
+    --bg-mundial: #061224;        /* Azul noche profundo de estadio */
+    --card-bg: #0f2440;           /* Azul de contraste para contenedores */
+    --verde-cesped: #00ff87;      /* Verde brillante oficial */
+    --oro-trofeo: #ffd700;        /* Oro FIFA */
+    --texto-blanco: #ffffff;
+    --texto-gris: #a0aec0;
+    --rojo-tarjeta: #ff4141;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* ==========================================================================
+   ESTRUCTURA BASE BLOQUEADA (Evita que la pantalla se vaya hacia abajo)
+   ========================================================================== */
+html, body {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden; /* PROHIBIDO el scroll en la ventana general del navegador */
+    background-color: var(--bg-mundial);
+    color: var(--texto-blanco);
+}
+
+/* COMPONENTE DE AUTENTICACIÓN (LOGIN & REGISTRO) */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background: radial-gradient(circle at center, #132f56 0%, var(--bg-mundial) 100%);
+    overflow-y: auto; /* Permite scroll solo si la pantalla del celular es muy pequeña */
+}
+
+.auth-card {
+    background-color: var(--card-bg);
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px;
+    border-radius: 16px;
+    border-top: 6px solid var(--verde-cesped);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    position: relative;
+}
+
+.auth-card h2 {
+    font-size: 2rem;
+    font-weight: 900;
+    font-style: italic;
+    text-align: center;
+    margin: 15px 0 25px;
+    letter-spacing: -0.5px;
+}
+
+.auth-card h2 span {
+    color: var(--verde-cesped);
+}
+
+.badge-mundial {
+    background: rgba(0, 255, 135, 0.15);
+    color: var(--verde-cesped);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--texto-gris);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--verde-cesped);
+    box-shadow: 0 0 10px rgba(0, 255, 135, 0.2);
+}
+
+#btn-login, .auth-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(90deg, var(--verde-cesped), #00d471);
+    border: none;
+    border-radius: 8px;
+    color: #030a14;
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 10px;
+}
+
+#btn-login:hover, .auth-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0, 255, 135, 0.4);
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.9rem;
+    color: var(--texto-gris);
+}
+
+.auth-switch a {
+    color: var(--verde-cesped);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* ==========================================================================
+   E STRUCTURA INTERNA DEL DASHBOARD (AJUSTADO A ALTURAS FIJAS)
+   ========================================================================== */
+.app-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh; /* Altura máxima del monitor */
+}
+
+/* SIDEBAR IZQUIERDA */
+.sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: linear-gradient(180deg, #09172a 0%, #050d18 100%);
+    border-right: 2px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 20px;
+    height: 100%;
+}
+
+.sidebar-header {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.sidebar-header h3 {
+    font-weight: 900;
+    font-style: italic;
+    font-size: 1.6rem;
+}
+
+.sidebar-header h3 span {
+    color: var(--oro-trofeo);
+}
+
+.user-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-top: 8px;
+    background: rgba(255, 215, 0, 0.15);
+    color: var(--oro-trofeo);
+}
+
+.sidebar-menu {
+    list-style: none;
+}
+
+.sidebar-menu li {
+    margin-bottom: 8px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    color: var(--texto-gris);
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+/* CLASE ACTIVA CONTROLADA CORRECTAMENTE POR EL SCRIPT */
+.sidebar-menu a:hover, 
+.sidebar-menu a.active {
+    background: rgba(0, 255, 135, 0.1);
+    color: var(--verde-cesped);
+    padding-left: 24px;
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(255, 65, 65, 0.1);
+    color: var(--rojo-tarjeta);
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.logout-btn:hover {
+    background: var(--rojo-tarjeta);
+    color: white;
+}
+
+/* SECCIÓN DEL CONTENIDO DERECHO */
+.main-content {
+    flex-grow: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Desactiva el desborde general */
+}
+
+/* TOP NAVBAR (REESTRUCTURADA CON TRES COLUMNAS EN FLEXBOX) */
+.top-navbar {
+    background-color: var(--card-bg);
+    padding: 15px 40px;
+    height: 70px; /* Alto de cabecera fijo */
+    min-height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(0, 255, 135, 0.1);
+    z-index: 10;
+}
+
+.nav-title-section h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* CAJA DE BUSQUEDA EN TIEMPO REAL */
+.search-box-container {
+    position: relative;
+    width: 380px;
+}
+
+.search-box-container .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--texto-gris);
+    font-size: 0.9rem;
+}
+
+#inputBuscarExistencias {
+    width: 100%;
+    padding: 10px 15px 10px 40px; /* Margen izquierdo extra para el icono */
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: white;
+    font-size: 0.9rem;
+    outline: none;
+    transition: all 0.3s;
+}
+
+#inputBuscarExistencias:focus {
+    border-color: var(--verde-cesped);
+    box-shadow: 0 0 8px rgba(0, 255, 135, 0.15);
+}
+
+/* ACCIONES DE USUARIO EN EL CODO SUPERIOR DERECHO */
+.user-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#user-email {
+    font-size: 0.85rem;
+    color: var(--texto-gris);
+    margin-right: 8px;
+    font-weight: bold;
+}
+
+.btn-nav-action {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: #111c32;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s;
+}
+
+.btn-nav-action.btn-perfil:hover {
+    border-color: var(--verde-cesped);
+    color: var(--verde-cesped);
+}
+
+.btn-nav-action.btn-salir:hover {
+    background: var(--rojo-tarjeta);
+    border-color: var(--rojo-tarjeta);
+    color: white;
+}
+
+/* ==========================================================================
+   ZONA DE CARGA DINÁMICA CON SCROLL RESTRINGIDO AL LISTADO
+   ========================================================================== */
+.content-body {
+    padding: 30px;
+    flex-grow: 1;
+    height: calc(100vh - 70px); /* Ocupa el espacio restante del monitor */
+    overflow: hidden; /* El cuerpo tampoco tiene scroll general */
+}
+
+/* CONTENEDOR ESPECÍFICO CON SCROLL INTERNO */
+.scrollable-section {
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ENVOLTORIO EXCLUSIVO PARA PERMITIR DESLIZAR LAS TABLAS */
+.responsive-table-holder {
+    flex-grow: 1;
+    overflow-y: auto;  /* El scroll vertical nace y se queda exclusivamente AQUÍ */
+    overflow-x: auto;  /* Scroll horizontal si la tabla queda muy gigante en laptops chicas */
+    margin-top: 15px;
+    padding-right: 5px;
+}
+
+/* DISEÑO DE LA BARRA DE SCROLL DE LAS EXISTENCIAS Y MOVIMIENTOS */
+.responsive-table-holder::-webkit-scrollbar,
+#sec-pedidos::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.responsive-table-holder::-webkit-scrollbar-track,
+#sec-pedidos::-webkit-scrollbar-track {
+    background: transparent;
+}
+.responsive-table-holder::-webkit-scrollbar-thumb,
+#sec-pedidos::-webkit-scrollbar-thumb {
+    background: #111c32;
+    border-radius: 10px;
+}
+.responsive-table-holder::-webkit-scrollbar-thumb:hover,
+#sec-pedidos::-webkit-scrollbar-thumb:hover {
+    background: var(--verde-cesped); /* El scroll se enciende en verde neón al pasar el mouse */
+}
+
+/* Asegurar que el div de pedidos entrantes también herede el comportamiento de scroll interno */
+#sec-pedidos {
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.table-container {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.table-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-header-flex h3 {
+    font-style: italic;
+    border-left: 4px solid var(--verde-cesped);
+    padding-left: 12px;
+}
+
+/* TABLAS COMPLETAS */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Encabezado fijo de tabla para que no desaparezca al bajar con el scroll */
+table th {
+    position: sticky;
+    top: 0;
+    background: #0f2440; /* Mismo color del contenedor para no traslucir texto */
+    color: var(--verde-cesped);
+    padding: 14px;
+    text-align: left;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    border-bottom: 2px solid rgba(0, 255, 135, 0.2);
+    z-index: 2;
+}
+
+table td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-size: 0.95rem;
+}
+
+table tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.badge-tipo {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--texto-gris);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* BOTONES ADICIONALES */
+.btn-action {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+}
+
+.btn-primary { background: var(--verde-cesped); color: #000; }
+.btn-primary:hover { background: #00d471; }
+.btn-danger { background: var(--rojo-tarjeta); color: white; }
+.btn-danger:hover { background: #cc3333; }
+
+/* GRILLA DE CATÁLOGO (CLIENTE) */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+.product-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--verde-cesped);
+}
+
+.product-img-placeholder {
+    height: 180px;
+    background: linear-gradient(45deg, #071526, #16365f);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 4rem;
+    color: rgba(255,255,255,0.1);
+}
+
+.product-info {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-info h4 { font-size: 1.2rem; margin-bottom: 8px; }
+.product-info p { color: var(--texto-gris); font-size: 0.85rem; margin-bottom: 15px; line-height: 1.4; }
+
+.product-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.product-price { font-size: 1.4rem; font-weight: bold; color: var(--verde-cesped); }
+
+/* ==========================================================================
+   SECCIÓN DE MODALES OPTIMIZADOS (SIN SCROLL - ENTRA EN TODA LA PANTALLA)
+   ========================================================================== */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(3, 10, 20, 0.85);
+    backdrop-filter: blur(5px);
+    overflow: hidden;
+}
+
+.modal-content {
+    background: #0d1624; 
+    border: 2px solid var(--verde-cesped);
+    border-radius: 12px;
+    width: 95%;
+    max-width: 620px; 
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 255, 135, 0.15);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+.modal-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: white;
+}
+
+.close-btn {
+    color: var(--texto-gris);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: var(--rojo-tarjeta);
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.grid-full {
+    grid-column: span 2;
+}
+
+.modal .form-group {
+    margin-bottom: 0px; 
+}
+
+.modal .form-group label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--texto-gris);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.modal .form-group input, 
+.modal .form-group select {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.modal .auth-btn {
+    margin-top: 15px;
+    padding: 10px;
+    font-size: 1rem;
+}
+
+#lista-paises-busqueda {
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
+}
+
+#lista-paises-busqueda::-webkit-scrollbar {
+    width: 6px;
+}
+#lista-paises-busqueda::-webkit-scrollbar-track {
+    background: transparent;
+}
+#lista-paises-busqueda::-webkit-scrollbar-thumb {
+    background: var(--card-bg);
+    border-radius: 4px;
+}
+#lista-paises-busqueda::-webkit-scrollbar-thumb:hover {
+    background: var(--verde-cesped);
+}
+
+.item-pais-seleccion {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    color: #e2e8f0;
+    font-size: 0.95rem;
+}
+
+.item-pais-seleccion:hover {
+    background: rgba(0, 255, 135, 0.12);
+    color: var(--verde-cesped);
+    padding-left: 22px;
+}
+
+.item-pais-seleccion:last-child {
+    border-bottom: none;
+}
+
+#preview-contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+    width: 100%;
+    height: 120px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+#img-preview {
+    max-width: 100%;
+    max-height: 110px;
+    object-fit: contain;
+    visibility: hidden;
+}
+
+
+/* ==========================================================================
+   COMPONENTES DEL AUTOCOMPLETE E INTERACTIVIDAD EN EL MODAL
+   ========================================================================== */
+
+/* Contenedor flotante para las sugerencias de poleras */
+.autocomplete-box-container {
+    position: absolute;
+    width: 100%;
+    max-height: 160px;
+    overflow-y: auto;
+    background: #111c32;
+    border: 1px solid var(--verde-cesped);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    z-index: 2500;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+}
+
+/* Filas individuales del buscador interactivo del modal */
+.item-autocomplete-modal {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #ffffff;
+    transition: background 0.2s;
+}
+
+.item-autocomplete-modal:hover {
+    background: rgba(0, 255, 135, 0.15);
+    color: var(--verde-cesped);
+}
+
+.item-autocomplete-modal small {
+    color: var(--texto-gris);
+    font-weight: bold;
+}
+
+/* Scrollbar estilizado para el buscador interno del modal */
+.autocomplete-box-container::-webkit-scrollbar {
+    width: 5px;
+}
+.autocomplete-box-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+.autocomplete-box-container::-webkit-scrollbar-thumb {
+    background: var(--card-bg);
+    border-radius: 3px;
+}
+
+/* DISEÑO COMPACTO COMPLETO PARA EL MODAL DE POLERA (SIN SCROLL) */
+#modalPolera .modal-content {
+    max-width: 720px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Bloquea cualquier scroll residual */
+    padding: 18px 22px; /* Un poco más compacto */
+}
+
+/* El contenedor del formulario ahora consume el espacio exacto disponible */
+#modalPolera .grid-form-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px; /* Reducido para ahorrar espacio vertical */
+}
+
+/* Estilos super compactos para los grupos de control internos */
+#modalPolera .form-group label {
+    margin-bottom: 3px;
+    font-size: 0.8rem; /* Texto ligeramente más pequeño */
+}
+
+#modalPolera .form-control {
+    padding: 8px 10px; /* Inputs menos altos */
+    font-size: 0.85rem;
+}
+
+/* Contenedor de previsualización ultracompacto */
+#modalPolera #preview-contenedor {
+    margin-top: 5px;
+    height: 85px; /* Reducido de 120px a 85px para evitar que empuje los botones */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 6px;
+}
+
+#modalPolera #img-preview {
+    max-width: 100%;
+    max-height: 75px; /* Ajustado al nuevo contenedor */
+    border-radius: 4px;
+}
+
+#modalPolera .modal-actions {
+    margin-top: 15px;
+    padding-top: 12px;
+}

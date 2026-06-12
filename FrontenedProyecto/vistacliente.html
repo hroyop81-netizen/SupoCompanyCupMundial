@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda Oficial - Vortyx Cup 2026</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <h3>VORTYX <span>SHOP</span></h3>
+                    <span class="user-badge" style="color: white; background: rgba(255,255,255,0.1)">HINCHA OFICIAL</span>
+                </div>
+                <ul class="sidebar-menu">
+                    <li><a class="active" onclick="cargarTienda()"><i class="fa-solid fa-store"></i> Catálogo Mundialista</a></li>
+                    <li><a href="#" onclick="abrirPerfilModal()"><i class="fa-solid fa-user"></i> Mi Perfil</a></li>
+                </ul>
+
+                <div class="busqueda-avanzada" style="padding: 15px; margin-top: 20px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                    <h5 style="color: #2ea44f; margin-bottom: 10px;"><i class="fa-solid fa-filter"></i> FILTRAR</h5>
+                    
+                    <label style="color: gray; font-size: 12px; display:block; margin-top:10px;">1. Categoría Mundial:</label>
+                    <select id="filtro-categoria" onchange="filtrarProductos()" style="width:100%; background:#111; color:white; border:1px solid #333; padding:8px; border-radius:5px; margin-top:5px;">
+                        <option value="todos">Todos los Mundiales</option>
+                    </select>
+
+                    <label style="color: gray; font-size: 12px; display:block; margin-top:10px;">2. País:</label>
+                    <select id="filtro-pais" onchange="filtrarProductos()" style="width:100%; background:#111; color:white; border:1px solid #333; padding:8px; border-radius:5px; margin-top:5px;">
+                        <option value="todos">Todos los Países</option>
+                    </select>
+                </div>
+
+                <div class="documentacion" style="padding: 15px; margin-top: 20px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                    <h5 style="color: #58a6ff; margin-bottom: 10px;"><i class="fa-solid fa-book"></i> DOCUMENTACIÓN</h5>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 8px;">
+                            <a href="PROYECTO INTEGRADOR MANUAL DE USUARIO.pdf" download style="color: #aaa; font-size: 13px; text-decoration: none; display: flex; align-items: center;">
+                                <i class="fa-solid fa-file-pdf" style="margin-right: 8px; color: #f85149;"></i> Manual de Usuario
+                            </a>
+                        </li>
+                        <li>
+                            <a href="PROYECTO INTEGRADOR MANUAL TECNICO.pdf" download style="color: #aaa; font-size: 13px; text-decoration: none; display: flex; align-items: center;">
+                                <i class="fa-solid fa-code" style="margin-right: 8px; color: #2ea44f;"></i> Manual Técnico
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <a href="#" class="logout-btn" onclick="cerrarSesion()"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+        </div>
+
+        <div class="main-content">
+            <div class="top-navbar">
+                <h3>Colección Oficial de Poleras</h3>
+                <div>
+                    <span id="user-email" style="margin-right: 20px; color: #aaa;">Cargando...</span>
+                    <strong><i class="fa-solid fa-basket-shopping" style="color:green"></i> Compra Directa</strong>
+                </div>
+            </div>
+
+            <div class="content-body" style="display: flex; gap: 20px; height: calc(100vh - 90px); overflow: hidden;">
+                <div class="products-grid-wrapper" style="flex: 3; overflow-y: auto; padding-right: 10px; height: 100%;">
+                    <div class="products-grid" id="catalogo-tienda"></div>
+                </div>
+
+                <div class="carrito-sidebar" style="flex: 1; background: #0d1117; border-left: 1px solid #21262d; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 8px;">
+                    <div>
+                        <h4 style="border-bottom: 2px solid green; padding-bottom: 10px; margin-bottom: 10px; color: white;">
+                            <i class="fa-solid fa-cart-shopping"></i> Tu Carrito
+                        </h4>
+                        <div id="items-carrito" style="max-height: 300px; overflow-y: auto; color: white;">
+                            <p style="color: gray; text-align: center; margin-top: 20px;">El carrito está vacío</p>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #21262d; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; color: white; margin-bottom: 15px; font-weight: bold;">
+                            <span>Total:</span>
+                            <span id="total-carrito">Bs. 0.00</span>
+                        </div>
+                        <button id="btn-accion-carrito" class="btn-action btn-primary" style="display:none; width: 100%; padding: 12px; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer;"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-checkout" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999; justify-content: center; align-items: center;">
+        <div style="background: #161b22; border: 1px solid #30363d; padding: 25px; border-radius: 10px; width: 450px; color: white;">
+            <h3 style="color: #2ea44f; margin-bottom: 15px;"><i class="fa-solid fa-cash-register"></i> Finalizar Compra</h3>
+            <form id="form-pago" onsubmit="procesarPago(event)">
+                <div id="seccion-datos-cliente">
+                    <p style="font-size: 12px; color: #f85149; margin-bottom: 10px;">* Completa tus datos para el envío.</p>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #8b949e;">Teléfono de Contacto (8 dígitos):</label>
+                        <input type="number" id="checkout-telefono" placeholder="Ej. 76543210" style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #8b949e;">Dirección de Envío:</label>
+                        <input type="text" id="checkout-direccion" placeholder="Av. Siempre Viva #123" style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                    </div>
+                </div>
+
+                <div id="seccion-metodo-pago" style="margin-top: 15px; border-top: 1px solid #30363d; padding-top: 15px;">
+                    <label style="font-size: 13px; color: #8b949e;">Elige tu Método de Pago:</label>
+                    <select id="metodo-pago" onchange="alternarCamposPago()" required style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="qr">📱 Código QR (Pago Simple)</option>
+                        <option value="efectivo">💵 Efectivo contra entrega</option>
+                    </select>
+                    <div id="campos-qr" style="margin-top: 15px; display: none; text-align: center;">
+                        <div style="background: white; padding: 10px; display: inline-block; border-radius: 5px;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=VortyxCup2026" alt="QR" style="width: 130px; height:130px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" onclick="cerrarCheckout()" style="padding: 8px 15px; background: #30363d; border: 1px solid #8b949e; color: white; border-radius: 6px; cursor: pointer;">Cancelar</button>
+                    <button type="submit" style="padding: 8px 15px; background: #238636; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer;">Pagar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-perfil-cliente" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: #161b22; border: 1px solid #30363d; padding: 25px; border-radius: 10px; width: 450px; color: white;">
+            <h3 style="color: #58a6ff; margin-bottom: 15px;"><i class="fa-solid fa-user-pen"></i> Editar Mi Perfil</h3>
+            <form id="form-perfil-cliente" onsubmit="actualizarPerfilCliente(event)">
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 13px; color: #8b949e;">Nombre Completo:</label>
+                    <input type="text" id="perfil-nombre" readonly style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #21262d; color: #8b949e; border-radius: 6px; cursor: not-allowed; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 13px; color: #8b949e;">Correo Electrónico:</label>
+                    <input type="email" id="perfil-correo" readonly style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #21262d; color: #8b949e; border-radius: 6px; cursor: not-allowed; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 13px; color: #8b949e;">Celular / Teléfono:</label>
+                    <input type="text" id="perfil-telefono" required placeholder="Ej. 76543210" style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 13px; color: #8b949e;">Dirección Residencial:</label>
+                    <input type="text" id="perfil-direccion" required placeholder="Calle, Avenida, Zona..." style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 13px; color: #8b949e;">País de Residencia:</label>
+                    <input type="text" id="perfil-pais-residencia" required placeholder="Ej. Bolivia" style="width: 100%; padding: 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; margin-top: 5px;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" onclick="cerrarPerfilModal()" style="padding: 8px 15px; background: #30363d; border: 1px solid #8b949e; color: white; border-radius: 6px; cursor: pointer;">Cancelar</button>
+                    <button type="submit" style="padding: 8px 15px; background: #2188ff; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer;">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="cliente.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<button onclick="probar()">
+Probar Laravel
+</button>
+
+<script>
+
+async function probar(){
+
+    try{
+
+        const res =
+        await fetch(
+            "http://127.0.0.1:8000/api/test"
+        );
+
+        const data =
+        await res.json();
+
+        console.log(data);
+
+        alert(
+            JSON.stringify(data)
+        );
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

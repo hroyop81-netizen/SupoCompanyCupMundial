@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Súper Dashboard Admin - Vortyx Cup 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* 1. Bloqueo total del scroll en la pantalla general */
+        html,
+        body {
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            font-family: sans-serif;
+        }
+
+        /* 2. El contenedor de la app ahora controla la distribución real en pantalla */
+        .app-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 3. BARRA LATERAL ULTRA-FIJA (SIN SCROLL) */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #0b111e;
+            z-index: 1000;
+            box-sizing: border-box;
+            overflow: hidden;
+            /* QUITADO EL SCROLL TOTALMENTE */
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Contenedor interno superior para los enlaces del menú */
+        .sidebar>div:first-child {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar-header {
+            padding: 15px 20px;
+            /* Reducido para subir el menú */
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0 0;
+            /* Subido el bloque de opciones */
+        }
+
+        .sidebar-menu li a {
+            color: white;
+            display: block;
+            padding: 10px 20px;
+            /* Ajuste más compacto */
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 4px solid #2ecc71;
+            padding-left: 16px;
+        }
+
+        /* Contenedor del filtro avanzado compacto y más arriba */
+        .sidebar-submenu-wrapper {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            margin: 10px;
+            /* Ajustado margen */
+            border-left: 3px solid #2ecc71;
+        }
+
+        /* 4. CONTENIDO PRINCIPAL */
+        .main-content {
+            flex-grow: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-sizing: border-box;
+            background-color: #111e36;
+        }
+
+        /* BARRA SUPERIOR CON LOS BOTONES DE ACCIÓN DERECHOS */
+        .top-navbar {
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: #111a2e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        /* Grupo de botones de la esquina superior derecha */
+        .navbar-actions-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* DISEÑO DE LOS BOTONES CUADRADOS DE LA NAVBAR */
+        .btn-nav-square {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            height: 40px;
+            box-sizing: border-box;
+        }
+
+        /* Efecto Hover para el botón de perfil */
+        .btn-nav-square:hover,
+        .btn-nav-square.active {
+            background: var(--verde-cesped, #2ecc71);
+            color: black;
+            border-color: var(--verde-cesped, #2ecc71);
+        }
+
+        /* Estilo especial destructivo para el botón de salir */
+        .btn-logout-danger {
+            background: rgba(255, 77, 77, 0.1);
+            color: #ff4d4d;
+            border-color: rgba(255, 77, 77, 0.2);
+        }
+
+        .btn-logout-danger:hover {
+            background: #ff4d4d;
+            color: white;
+            border-color: #ff4d4d;
+        }
+
+        /* 5. CUERPO DE DATOS INTERNO */
+        .content-body {
+            flex-grow: 1;
+            height: calc(100vh - 70px);
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Contenedor por sección */
+        .table-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Cabecera estática con títulos y botones de acción */
+        .table-header-flex {
+            flex-shrink: 0;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 6. EL LISTADO CON SCROLL EXCLUSIVO INTERNO */
+        .table-responsive-scroll {
+            width: 100%;
+            height: calc(100vh - 190px);
+            overflow-y: auto;
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-sizing: border-box;
+        }
+
+        .table-responsive-scroll table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* Cabecera de tabla fija al hacer scroll */
+        .table-responsive-scroll table thead th {
+            position: sticky;
+            top: 0;
+            background-color: #0f172a;
+            z-index: 10;
+            padding: 12px;
+            text-align: left;
+            color: #2ecc71;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .table-responsive-scroll table tbody tr td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Barra de scroll personalizada delgada */
+        .table-responsive-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-responsive-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .table-responsive-scroll::-webkit-scrollbar-thumb {
+            background: var(--verde-cesped, #2ecc71);
+            border-radius: 4px;
+        }
+
+        /* 7. VENTANAS MODALES GENERALES */
+        .modal {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000 !important;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: #111a2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            color: white;
+        }
+
+        /* DISEÑO EXCLUSIVO EN DOS COLUMNAS Y SIN SCROLL PARA EL MODAL DE POLERA */
+        #modalPolera .modal-content {
+            max-width: 750px;
+            /* Más ancho para las dos columnas */
+            overflow-y: hidden;
+            /* ELIMINADO EL SCROLL COMPLETAMENTE */
+            max-height: none;
+        }
+
+        .grid-form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            /* Dos columnas iguales */
+            gap: 15px 25px;
+            /* Espaciado entre filas y columnas */
+        }
+
+        /* Forzar que ciertos campos ocupen todo el ancho si es necesario */
+        .span-2-columns {
+            grid-column: span 2;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #2ecc71;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #a3b3bc;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: #ff4d4d;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+            /* Controlado ahora por el gap del Grid */
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #a3b3bc;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: #0b111e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: #2ecc71;
+            outline: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+        }
+
+        .btn-action {
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: black;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: #ff4d4d;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <h3 style="color: white; margin: 0;">VORTYX <span style="color: #f1c40f;">2026</span></h3>
+                    <span class="user-badge" id="admin-badge-name"
+                        style="color: #2ecc71; font-size: 0.8rem; display:block; margin-top: 3px;">ADMINISTRADOR</span>
+                </div>
+                <ul class="sidebar-menu">
+                    <li><a id="lnk-usuarios" class="active" onclick="cambiarSeccion('sec-usuarios')"><i
+                                class="fa-solid fa-users"></i> Control de Usuarios</a></li>
+                    <li><a id="lnk-poleras" onclick="cambiarSeccion('sec-poleras')"><i class="fa-solid fa-shirt"></i>
+                            Catálogo Global</a></li>
+                    <li><a id="lnk-paises" onclick="cambiarSeccion('sec-paises')"><i
+                                class="fa-solid fa-earth-americas"></i> Gestionar Países</a></li>
+                    <li><a id="lnk-categorias" onclick="cambiarSeccion('sec-categorias')"><i
+                                class="fa-solid fa-trophy"></i> Gestionar Categorías</a></li>
+
+                    <li class="sidebar-submenu-wrapper">
+                        <span class="submenu-title"
+                            style="color: #a3b3bc; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;"><i
+                                class="fa-solid fa-filter"></i> Búsqueda Avanzada</span>
+
+                        <div style="margin-top: 8px;">
+                            <label style="font-size: 0.75rem; color: #2ecc71; display: block; margin-bottom: 3px;">1.
+                                Mundial:</label>
+                            <select id="filtro-categoria" onchange="actualizarFiltrosCascada()"
+                                style="width: 100%; padding: 6px; background: rgba(0,0,0,0.4); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+                                <option value="TODOS">🌍 Ver Todos los Mundiales</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-top: 8px;">
+                            <label style="font-size: 0.75rem; color: #2ecc71; display: block; margin-bottom: 3px;">2.
+                                País:</label>
+                            <div style="display: flex; gap: 4px;">
+                                <input type="text" id="filtro-pais-nombre" readonly value="📍 Todos los países"
+                                    style="width: 100%; padding: 6px; background: rgba(0,0,0,0.3); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; font-size: 0.8rem; cursor: not-allowed;">
+                                <input type="hidden" id="filtro-pais-id" value="TODOS">
+
+                                <button type="button" class="btn-nav-square" id="btn-activar-filtro-pais" disabled
+                                    onclick="abrirBuscadorPaises(true)"
+                                    style="padding: 0 10px; font-size: 0.8rem; opacity: 0.5; height: 30px;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="top-navbar">
+                <div class="navbar-left">
+                    <h3 style="color: white; margin: 0; font-size: 1.2rem;">Panel de Control General</h3>
+                    <span style="color: #2ecc71; font-weight: bold; font-size: 0.9rem;"
+                        id="user-email">Cargando...</span>
+                </div>
+
+                <div class="navbar-actions-group">
+                    <button id="lnk-perfil" class="btn-nav-square" onclick="cambiarSeccion('sec-perfil')"
+                        title="Mi Perfil Admin">
+                        <i class="fa-solid fa-user-gear"></i> Perfil
+                    </button>
+                    <button class="btn-nav-square btn-logout-danger" onclick="cerrarSesion()" title="Cerrar Sesión">
+                        <i class="fa-solid fa-door-open"></i> Salir
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-body">
+                <div class="table-container" id="sec-usuarios">
+                    <div class="table-header-flex">
+                        <h3 style="color: white; margin: 0;">Usuarios Registrados</h3>
+                        <button class="btn-nav-square" onclick="abrirUserModal()"
+                            style="background: #2ecc71; color: black; border: none;">
+                            <i class="fa-solid fa-user-plus"></i> Registrar Colaborador
+                        </button>
+                    </div>
+                    <div class="table-responsive-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>UID</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-usuarios" style="color: white;"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container" id="sec-poleras" style="display:none;">
+                    <div class="table-header-flex">
+                        <div>
+                            <h3 style="color: white; margin: 0;">Prendas Deportivas</h3>
+                            <p style="color: #a3b3bc; font-size: 0.85rem; margin: 5px 0 0 0;">Gestiona el stock global
+                                del sistema</p>
+                        </div>
+                        <button class="btn-nav-square" onclick="abrirPoleraModal()"
+                            style="background: #2ecc71; color: black; border: none;">
+                            <i class="fa-solid fa-plus"></i> Nueva Polera
+                        </button>
+                    </div>
+                    <div class="table-responsive-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Prenda</th>
+                                    <th>Número</th>
+                                    <th>Categoría (Mundial)</th>
+                                    <th>Precio</th>
+                                    <th>Stock Actual</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admin-poleras" style="color: white;"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container" id="sec-paises" style="display:none;">
+                    <div class="table-header-flex">
+                        <div>
+                            <h3 style="color: white; margin: 0;">Mapeo de Países</h3>
+                            <p style="color: #a3b3bc; font-size: 0.85rem; margin: 5px 0 0 0;">Configura las naciones
+                                habilitadas</p>
+                        </div>
+                        <button class="btn-nav-square" onclick="abrirPaisFormModal()"
+                            style="background: #2ecc71; color: black; border: none;">
+                            <i class="fa-solid fa-plus"></i> Nuevo País
+                        </button>
+                    </div>
+                    <div class="table-responsive-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID País</th>
+                                    <th>Nombre de la Nación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admin-paises" style="color: white;"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container" id="sec-categorias" style="display:none;">
+                    <div class="table-header-flex">
+                        <div>
+                            <h3 style="color: white; margin: 0;">Categorías / Ediciones de Mundiales</h3>
+                            <p style="color: #a3b3bc; font-size: 0.85rem; margin: 5px 0 0 0;">Administración de torneos
+                                globales</p>
+                        </div>
+                        <button class="btn-nav-square" onclick="abrirCatFormModal()"
+                            style="background: #2ecc71; color: black; border: none;">
+                            <i class="fa-solid fa-plus"></i> Nueva Categoría
+                        </button>
+                    </div>
+                    <div class="table-responsive-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID Cat</th>
+                                    <th>Nombre del Torneo / Mundial</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admin-categorias" style="color: white;"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container" id="sec-perfil"
+                    style="display:none; max-width: 600px; margin: 0 auto; overflow-y: auto; color: white;">
+                    <div class="table-header-flex">
+                        <h3 style="color: white; margin: 0;">Mis Datos de Administrador</h3>
+                    </div>
+                    <div style="margin-bottom: 22px;">
+                        <label style="display:block; margin-bottom:5px;">Nombre Completo</label>
+                        <input type="text" id="prof-name"
+                            style="width:100%; padding:10px; background:#0b111e; border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px;">
+                    </div>
+                    <div style="margin-bottom: 22px;">
+                        <label style="display:block; margin-bottom:5px;">Correo Electrónico</label>
+                        <input type="email" id="prof-email"
+                            style="width:100%; padding:10px; background:#0b111e; border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px;">
+                    </div>
+                    <div style="margin-bottom: 22px;">
+                        <label style="display:block; margin-bottom:5px;">Contraseña Nueva (Dejar en blanco para
+                            conservar)</label>
+                        <input type="password" id="prof-pass" placeholder="••••••••"
+                            style="width:100%; padding:10px; background:#0b111e; border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px;">
+                    </div>
+                    <button onclick="actualizarMisDatosAdmin()"
+                        style="width:100%; padding:12px; background:#2ecc71; border:none; color:black; font-weight:bold; border-radius:6px; cursor:pointer;">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios de Perfil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalUser">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="user-modal-title">Registrar Colaborador</h3>
+                <button class="modal-close" onclick="cerrarUserModal()">&times;</button>
+            </div>
+            <input type="hidden" id="mu-id">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Nombre Completo</label>
+                <input type="text" id="mu-name" class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Email</label>
+                <input type="email" id="mu-email" class="form-control">
+            </div>
+            <div class="form-group" id="wrapper-mu-pass" style="margin-bottom: 15px;">
+                <label>Contraseña</label>
+                <input type="password" id="mu-pass" class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Rol de Usuario</label>
+                <select id="mu-role" class="form-control">
+                    <option value="">Seleccione un rol...</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-action btn-secondary" onclick="cerrarUserModal()">Cancelar</button>
+                <button class="btn-action btn-primary" onclick="guardarUsuario()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalPolera">
+        <div class="modal-content">
+            <div class="modal-header" style="margin-bottom: 15px; padding-bottom: 8px;">
+                <h3 id="polera-modal-title">Nueva Prenda Deportiva</h3>
+                <button class="modal-close" onclick="cerrarPoleraModal()">&times;</button>
+            </div>
+
+            <input type="hidden" id="mp-id">
+
+            <div class="grid-form-container">
+                <div class="form-group span-2-columns">
+                    <label>Nombre de la Prenda</label>
+                    <input type="text" id="mp-name" class="form-control" placeholder="Ej. Camiseta Oficial Bolivia">
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Polera</label>
+                    <input type="number" id="mp-num" class="form-control" placeholder="10">
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo / Variante</label>
+                    <input type="text" id="mp-type" class="form-control" placeholder="Local / Visitante">
+                </div>
+
+                <div class="form-group">
+                    <label>Precio (Bs.)</label>
+                    <input type="number" step="0.01" id="mp-price" class="form-control" placeholder="150.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Stock Actual</label>
+                    <input type="number" id="mp-stock" class="form-control" placeholder="20">
+                </div>
+
+                <div class="form-group">
+                    <label>Stock Mínimo</label>
+                    <input type="number" id="mp-min" class="form-control" value="5">
+                </div>
+
+                <div class="form-group">
+                    <label>Categoría (Mundial)</label>
+                    <select id="mp-cat" class="form-control"></select>
+                </div>
+
+                <div class="form-group span-2-columns">
+                    <label>País Asociado</label>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="mp-pais-nombre" readonly class="form-control"
+                            placeholder="Selecciona un país..." style="cursor: not-allowed;">
+                        <input type="hidden" id="mp-pais-id">
+                        <button type="button" class="btn-action btn-primary" onclick="abrirBuscadorPaises(false)"
+                            style="padding:0 15px; height: 34px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+
+                <div class="form-group span-2-columns">
+                    <label>Imagen del Producto</label>
+                    <input type="file" id="txt-imagen-polera" class="form-control" accept="image/*"
+                        onchange="previsualizarImagen(this)" style="padding: 5px 10px;">
+
+                    <div id="preview-contenedor">
+                        <img id="img-preview" src="" alt="Previsualización" style="visibility: hidden;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-action btn-secondary" onclick="cerrarPoleraModal()">Cancelar</button>
+                <button class="btn-action btn-primary" onclick="guardarPolera()">Guardar Prenda</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalFormPais">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="pais-modal-title">Registrar País</h3>
+                <button class="modal-close" onclick="cerrarPaisFormModal()">&times;</button>
+            </div>
+            <input type="hidden" id="form-pais-id">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Nombre del País</label>
+                <input type="text" id="form-pais-nombre" class="form-control" placeholder="Ej. Bolivia">
+            </div>
+            <div class="form-group">
+                <label for="input_codigo_iso">CÓDIGO ISO (OPCIONAL)</label>
+                <input type="text" id="input_codigo_iso" placeholder="Ej. BO" maxlength="10" class="form-control">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-action btn-secondary" onclick="cerrarPaisFormModal()">Cancelar</button>
+                <button class="btn-action btn-primary" onclick="guardarPais()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalFormCat">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="cat-modal-title">Registrar Categoría</h3>
+                <button class="modal-close" onclick="cerrarCatFormModal()">&times;</button>
+            </div>
+            <input type="hidden" id="form-cat-id">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Nombre del Torneo / Edición</label>
+                <input type="text" id="form-cat-nombre" class="form-control" placeholder="Ej. Mundial Qatar 2022">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-action btn-secondary" onclick="cerrarCatFormModal()">Cancelar</button>
+                <button class="btn-action btn-primary" onclick="guardarCategoria()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalBuscadorPais">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="buscador-pais-titulo">Buscar y Seleccionar País</h3>
+                <button class="modal-close" onclick="cerrarBuscadorPaises()">&times;</button>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <input type="text" id="txt-buscar-pais" class="form-control" placeholder="Escribe el nombre del país..."
+                    oninput="filtrarListaPaises()">
+            </div>
+            <div id="lista-paises-busqueda"
+                style="max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 6px;"></div>
+            <div class="modal-actions">
+                <button class="btn-action btn-secondary" onclick="cerrarBuscadorPaises()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>
